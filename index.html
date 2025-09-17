@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triga Studio Records</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4a00e0;
+            --secondary: #8e2de2;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-container input {
+            padding: 0.7rem 1rem 0.7rem 2.5rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            width: 300px;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        nav a {
+            color: var(--light);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        main {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .view-all {
+            color: var(--info);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .music-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .music-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .cover-art {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .music-card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            background: var(--secondary);
+        }
+
+        .song-info {
+            padding: 1rem;
+        }
+
+        .song-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artist-name {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .song-duration {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        .mini-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex: 1;
+        }
+
+        .player-info {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        #nowPlaying {
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .artist-album {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            width: 30%;
+            border-radius: 2px;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 1rem;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .play-large {
+            background: var(--primary);
+        }
+
+        .play-large:hover {
+            background: var(--secondary);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .volume-slider {
+            width: 80px;
+            -webkit-appearance: none;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            nav {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .search-container input {
+                width: 100%;
+            }
+            
+            .music-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .mini-player {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .player-controls, .player-info, .progress-container, .control-buttons {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-music"></i> Triga Studio Records 
+        </div>
+        <nav>
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search songs or artists...">
+            </div>
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+           
+        </nav>
+    </header>
+
+    <main>
+        <section class="library">
+            <div class="section-header">
+                <h2>Latest Songs</h2>
+                <a href="#" class="view-all">View All <i class="fas fa-chevron-right"></i></a>
+            </div>
+            <div class="music-grid">
+                <div class="music-card">
+                    <img src="https://picsum.photos/seed/song1/300/300" alt="Song Cover" class="cover-art">
+                    <div class="play-overlay">
+                        <button class="play-btn" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', 'Blinding Lights', 'The Weeknd')">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                    <div class="song-info">
+                        <h3 class="song-title">Blinding Lights</h3>
+                        <p class="artist-name">The Weeknd</p>
+                        <p class="song-duration">3:20</p>
+                    </div>
+                </div>
+
+                <div class="music-card">
+                    <img src="https://picsum.photos/seed/song2/300/300" alt="Song Cover" class="cover-art">
+                    <div class="play-overlay">
+                        <button class="play-btn" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', 'Save Your Tears', 'The Weeknd')">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                    <div class="song-info">
+                        <h3 class="song-title">Save Your Tears</h3>
+                        <p class="artist-name">The Weeknd</p>
+                        <p class="song-duration">3:35</p>
+                    </div>
+                </div>
+
+                <div class="music-card">
+                    <img src="https://picsum.photos/seed/song3/300/300" alt="Song Cover" class="cover-art">
+                    <div class="play-overlay">
+                        <button class="play-btn" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', 'Levitating', 'Dua Lipa')">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                    <div class="song-info">
+                        <h3 class="song-title">Levitating</h3>
+                        <p class="artist-name">Dua Lipa</p>
+                        <p class="song-duration">3:23</p>
+                    </div>
+                </div>
+
+                <div class="music-card">
+                    <img src="https://picsum.photos/seed/song4/300/300" alt="Song Cover" class="cover-art">
+                    <div class="play-overlay">
+                        <button class="play-btn" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', 'Stay', 'The Kid LAROI & Justin Bieber')">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                    <div class="song-info">
+                        <h3 class="song-title">Stay</h3>
+                        <p class="artist-name">The Kid LAROI & Justin Bieber</p>
+                        <p class="song-duration">2:52</p>
+                    </div>
+                </div>
+
+                <div class="music-card">
+                    <img src="https://picsum.photos/seed/song5/300/300" alt="Song Cover" class="cover-art">
+                    <div class="play-overlay">
+                        <button class="play-btn" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3', 'Good 4 U', 'Olivia Rodrigo')">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                    <div class="song-info">
+                        <h3 class="song-title">Good 4 U</h3>
+                        <p class="artist-name">Olivia Rodrigo</p>
+                        <p class="song-duration">2:58</p>
+                    </div>
+                </div>
+
+                <div class="music-card">
+                    <img src="https://picsum.photos/seed/song6/300/300" alt="Song Cover" class="cover-art">
+                    <div class="play-overlay">
+                        <button class="play-btn" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3', 'Butter', 'BTS')">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                    <div class="song-info">
+                        <h3 class="song-title">Butter</h3>
+                        <p class="artist-name">BTS</p>
+                        <p class="song-duration">2:42</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="mini-player" id="miniPlayer">
+        <div class="player-controls">
+            <button class="control-btn" id="prevBtn">
+                <i class="fas fa-step-backward"></i>
+            </button>
+            <button class="control-btn play-large" id="playPauseBtn">
+                <i class="fas fa-play" id="playPauseIcon"></i>
+            </button>
+            <button class="control-btn" id="nextBtn">
+                <i class="fas fa-step-forward"></i>
+            </button>
+        </div>
+        
+        <div class="player-info">
+            <p id="nowPlaying">Nothing Playing</p>
+            <p class="artist-album" id="artistInfo">Select a song to play</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="time-info">
+                <span id="currentTime">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+        
+        <div class="control-buttons">
+            <div class="volume-control">
+                <button class="control-btn" id="muteBtn">
+                    <i class="fas fa-volume-up" id="volumeIcon"></i>
+                </button>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="1">
+            </div>
+            <button class="control-btn" id="repeatBtn">
+                <i class="fas fa-redo"></i>
+            </button>
+        </div>
+        
+        <audio id="audioPlayer"></audio>
+    </div>
+
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        const nowPlaying = document.getElementById('nowPlaying');
+        const artistInfo = document.getElementById('artistInfo');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playPauseIcon = document.getElementById('playPauseIcon');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const muteBtn = document.getElementById('muteBtn');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const repeatBtn = document.getElementById('repeatBtn');
+        
+        let currentSong = null;
+        let isPlaying = false;
+        
+        function playSong(path, title, artist) {
+            if (currentSong !== path) {
+                audioPlayer.src = path;
+                currentSong = path;
+            }
+            
+            audioPlayer.play();
+            isPlaying = true;
+            playPauseIcon.classList.remove('fa-play');
+            playPauseIcon.classList.add('fa-pause');
+            
+            nowPlaying.textContent = title;
+            artistInfo.textContent = artist;
+            
+            // Update progress bar and time as the song plays
+            audioPlayer.ontimeupdate = function() {
+                const currentTime = audioPlayer.currentTime;
+                const duration = audioPlayer.duration;
+                
+                // Calculate progress percentage
+                const progressPercent = (currentTime / duration) * 100;
+                progress.style.width = `${progressPercent}%`;
+                
+                // Format time for display
+                currentTimeEl.textContent = formatTime(currentTime);
+                durationEl.textContent = formatTime(duration);
+            };
+        }
+        
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // Play/Pause functionality
+        playPauseBtn.addEventListener('click', () => {
+            if (audioPlayer.src) {
+                if (isPlaying) {
+                    audioPlayer.pause();
+                    playPauseIcon.classList.remove('fa-pause');
+                    playPauseIcon.classList.add('fa-play');
+                } else {
+                    audioPlayer.play();
+                    playPauseIcon.classList.remove('fa-play');
+                    playPauseIcon.classList.add('fa-pause');
+                }
+                isPlaying = !isPlaying;
+            }
+        });
+        
+        // Progress bar seeking
+        progressBar.addEventListener('click', (e) => {
+            if (audioPlayer.src) {
+                const width = progressBar.clientWidth;
+                const clickX = e.offsetX;
+                const duration = audioPlayer.duration;
+                
+                audioPlayer.currentTime = (clickX / width) * duration;
+            }
+        });
+        
+        // Volume control
+        volumeSlider.addEventListener('input', () => {
+            audioPlayer.volume = volumeSlider.value;
+            
+            if (volumeSlider.value == 0) {
+                volumeIcon.classList.remove('fa-volume-up');
+                volumeIcon.classList.remove('fa-volume-down');
+                volumeIcon.classList.add('fa-volume-mute');
+            } else if (volumeSlider.value < 0.5) {
+                volumeIcon.classList.remove('fa-volume-up');
+                volumeIcon.classList.remove('fa-volume-mute');
+                volumeIcon.classList.add('fa-volume-down');
+            } else {
+                volumeIcon.classList.remove('fa-volume-down');
+                volumeIcon.classList.remove('fa-volume-mute');
+                volumeIcon.classList.add('fa-volume-up');
+            }
+        });
+        
+        // Mute functionality
+        muteBtn.addEventListener('click', () => {
+            if (audioPlayer.volume > 0) {
+                audioPlayer.volume = 0;
+                volumeSlider.value = 0;
+                volumeIcon.classList.remove('fa-volume-up');
+                volumeIcon.classList.remove('fa-volume-down');
+                volumeIcon.classList.add('fa-volume-mute');
+            } else {
+                audioPlayer.volume = 1;
+                volumeSlider.value = 1;
+                volumeIcon.classList.remove('fa-volume-mute');
+                volumeIcon.classList.remove('fa-volume-down');
+                volumeIcon.classList.add('fa-volume-up');
+            }
+        });
+        
+        // Song ended
+        audioPlayer.addEventListener('ended', () => {
+            isPlaying = false;
+            playPauseIcon.classList.remove('fa-pause');
+            playPauseIcon.classList.add('fa-play');
+            progress.style.width = '0%';
+            currentTimeEl.textContent = '0:00';
+        });
+    </script>
+</body>
+</html>
